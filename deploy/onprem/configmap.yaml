@@ -1,0 +1,38 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nise-populator-config
+  labels:
+    app.kubernetes.io/name: nise-populator
+    app.kubernetes.io/component: data-generator
+data:
+  # Which provider types to populate (comma-separated).
+  # On-prem only supports OCP.
+  populate-sources: "OCP"
+
+  # Set to "true" to auto-register the cluster UUID as a Koku source
+  # before the first upload. Idempotent: skips if source already exists.
+  # Default "false" preserves SaaS behavior where sources are managed
+  # externally via the Platform Sources service.
+  auto-register-source: "true"
+
+  # Empty scope for Keycloak (SaaS uses "api.console" which Keycloak rejects).
+  hcc-token-scope: ""
+
+  # Sources configuration (inline YAML).
+  # cluster_id: UUID of the OpenShift cluster to generate data for.
+  # static-file: Name of the static YAML file defining the workload.
+  #   Built-in: ocp_on_premise.yaml (~25 containers with GPUs, VMs, PVCs)
+  #   For scale testing: mount a custom YAML via PVC (see README.md).
+  #
+  # WARNING: Use the SAME static file across all CronJob runs.
+  # Changing the workload definition between runs causes old containers
+  # to become orphaned (stale recommendations) and new containers to
+  # start fresh (no history, poor initial recommendations).
+  sources-config: |
+    sources:
+      - ocp_onprem:
+          type: OCP
+          cluster_id: REPLACE_WITH_CLUSTER_UUID
+          static-file: ocp_on_premise.yaml

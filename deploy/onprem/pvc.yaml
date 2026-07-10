@@ -1,0 +1,20 @@
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: nise-populator-data
+  labels:
+    app.kubernetes.io/name: nise-populator
+    app.kubernetes.io/component: data-generator
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      # Sizing guide:
+      #   25 containers (built-in YAML):   1 GiB
+      #   1K containers:                   5 GiB
+      #   10K containers:                  30 GiB
+      #   20K containers:                  60 GiB
+      #   100K containers:                 150 GiB
+      storage: 5Gi

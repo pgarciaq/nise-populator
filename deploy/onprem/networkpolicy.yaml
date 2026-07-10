@@ -1,0 +1,30 @@
+---
+# Allow nise-populator pods to reach the ingress and gateway services.
+# Apply this if the namespace has NetworkPolicies that restrict egress
+# or restrict ingress to specific pod selectors.
+#
+# This policy adds nise-populator as an allowed ingress source for the
+# ingress service. If your chart's NetworkPolicy already includes this
+# (e.g., cost-onprem chart patches ingress policy for app=nise-generator),
+# this resource is not needed.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-nise-populator-to-ingress
+  labels:
+    app.kubernetes.io/name: nise-populator
+    app.kubernetes.io/component: networkpolicy
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/component: ingress
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: nise-populator
+      ports:
+        - port: 8081
+          protocol: TCP
